@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: baddyiq
+      POSTGRES_USER: baddyiq
+      POSTGRES_PASSWORD: baddyiq
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U baddyiq -d baddyiq"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build: .
+    environment:
+      BADDYIQ_APP_NAME: ${BADDYIQ_APP_NAME:-BaddyIQ API}
+      BADDYIQ_ENVIRONMENT: ${BADDYIQ_ENVIRONMENT:-development}
+      BADDYIQ_LOG_LEVEL: ${BADDYIQ_LOG_LEVEL:-INFO}
+      BADDYIQ_DATABASE_URL: postgresql+psycopg://baddyiq:baddyiq@db:5432/baddyiq
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
