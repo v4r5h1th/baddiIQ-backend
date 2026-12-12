@@ -3,6 +3,7 @@ import time
 import uuid
 
 from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.router import api_router
 from app.core.config import get_settings
@@ -22,6 +23,13 @@ def create_app() -> FastAPI:
         description="Backend API for BaddyIQ badminton performance analytics.",
     )
     register_exception_handlers(application)
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origins,
+        allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE"],
+        allow_headers=["Authorization", "Content-Type"],
+        expose_headers=["X-Request-ID"],
+    )
     application.include_router(api_router, prefix="/api/v1")
 
     @application.middleware("http")

@@ -16,3 +16,26 @@ def test_login_validates_email(client):
 
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "validation_error"
+
+
+def test_verify_otp_validates_code(client):
+    response = client.post(
+        "/api/v1/auth/verify-otp",
+        json={"email": "alex@example.com", "token": "abc"},
+    )
+
+    assert response.status_code == 422
+
+
+def test_cors_allows_expo_web_origin(client):
+    response = client.options(
+        "/api/v1/auth/login",
+        headers={
+            "Origin": "http://localhost:8081",
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type,authorization",
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == "http://localhost:8081"

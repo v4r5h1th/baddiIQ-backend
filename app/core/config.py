@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     supabase_anon_key: str = ""
     supabase_jwt_secret: str = ""
     supabase_jwt_issuer: str = ""
+    cors_origins: list[str] = ["http://localhost:8081"]
 
 
 @lru_cache

@@ -62,6 +62,14 @@ class SupabaseAuthClient:
         response = await self._post("/verify", {"token_hash": token_hash, "type": type_})
         return self._handle(response)
 
+    async def verify_otp(self, email: str, token: str, type_: str) -> dict[str, Any]:
+        response = await self._post("/verify", {"email": email, "token": token, "type": type_})
+        return self._handle(response)
+
+    async def resend_verification(self, email: str) -> dict[str, Any]:
+        response = await self._post("/resend", {"email": email, "type": "signup"})
+        return self._handle(response)
+
     async def logout(self, access_token: str) -> dict[str, Any]:
         response = await self._post("/logout", {}, access_token)
         return self._handle(response)

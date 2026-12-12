@@ -7,7 +7,9 @@ from app.schemas.auth import (
     LoginRequest,
     RefreshRequest,
     RegisterRequest,
+    ResendVerificationRequest,
     VerifyEmailRequest,
+    VerifyOtpRequest,
 )
 
 router = APIRouter()
@@ -80,6 +82,24 @@ async def verify_email(payload: VerifyEmailRequest) -> AuthTokens:
     except SupabaseAuthError as exc:
         raise _provider_error(exc) from exc
     return _auth_tokens(response)
+
+
+@router.post("/verify-otp")
+async def verify_otp(payload: VerifyOtpRequest) -> AuthTokens:
+    try:
+        response = await SupabaseAuthClient().verify_otp(payload.email, payload.token, payload.type)
+    except SupabaseAuthError as exc:
+        raise _provider_error(exc) from exc
+    return _auth_tokens(response)
+
+
+@router.post("/resend-verification", status_code=status.HTTP_202_ACCEPTED)
+async def resend_verification(payload: ResendVerificationRequest) -> dict:
+    try:
+        await SupabaseAuthClient().resend_verification(payload.email)
+    except SupabaseAuthError as exc:
+        raise _provider_error(exc) from exc
+    return {"message": "If the account exists, a verification email was sent"}
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)

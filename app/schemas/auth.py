@@ -28,6 +28,16 @@ class VerifyEmailRequest(BaseModel):
     type: str = Field(default="signup", pattern=r"^(signup|email|recovery|invite)$")
 
 
+class VerifyOtpRequest(BaseModel):
+    email: EmailStr
+    token: str = Field(min_length=6, max_length=10, pattern=r"^\d+$")
+    type: str = Field(default="signup", pattern=r"^(signup|email|recovery)$")
+
+
+class ResendVerificationRequest(BaseModel):
+    email: EmailStr
+
+
 class AuthUser(BaseModel):
     id: UUID
     email: EmailStr
