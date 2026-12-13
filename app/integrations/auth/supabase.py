@@ -36,8 +36,13 @@ class SupabaseAuthClient:
         headers = dict(self.headers)
         if access_token:
             headers["Authorization"] = f"Bearer {access_token}"
-        async with httpx.AsyncClient(timeout=10) as client:
-            return await client.post(self._url(path), json=payload, headers=headers)
+        try:
+            async with httpx.AsyncClient(timeout=20) as client:
+                return await client.post(self._url(path), json=payload, headers=headers)
+        except httpx.TimeoutException as exc:
+            raise SupabaseAuthError(504, "The authentication provider timed out. Please try again.") from exc
+        except httpx.HTTPError as exc:
+            raise SupabaseAuthError(502, "The authentication provider is unavailable.") from exc
 
     async def register(self, email: str, password: str, name: str | None) -> dict[str, Any]:
         payload: dict[str, Any] = {"email": email, "password": password}
