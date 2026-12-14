@@ -23,6 +23,11 @@ def test_postgresql_migration_restricts_both_profile_tables():
     assert 'REVOKE ALL ON TABLE "users", "user_settings" FROM PUBLIC' in result.stdout
     assert 'REVOKE ALL ON TABLE "users", "user_settings" FROM anon' in result.stdout
     assert 'REVOKE ALL ON TABLE "users", "user_settings" FROM authenticated' in result.stdout
+    for table in ("venues", "courts", "devices"):
+        assert f'ALTER TABLE "{table}" ENABLE ROW LEVEL SECURITY' in result.stdout
+    assert 'REVOKE ALL ON TABLE "venues", "courts", "devices" FROM PUBLIC' in result.stdout
+    assert 'REVOKE ALL ON TABLE "venues", "courts", "devices" FROM anon' in result.stdout
+    assert 'REVOKE ALL ON TABLE "venues", "courts", "devices" FROM authenticated' in result.stdout
 
 
 def test_sqlite_can_upgrade_existing_profile_schema(tmp_path):
@@ -31,4 +36,4 @@ def test_sqlite_can_upgrade_existing_profile_schema(tmp_path):
     run_migration(database_url, "upgrade", "head")
     result = run_migration(database_url, "current")
 
-    assert "0003_secure_profiles (head)" in result.stdout
+    assert "0004_venues_devices (head)" in result.stdout

@@ -44,6 +44,20 @@ Routes should validate HTTP inputs and delegate to services; services own busine
 - Current-user profile and settings endpoints in `app/api/v1/endpoints/users.py`.
 - No locally stored passwords or homemade credential verification.
 
+## Phase 3 foundation
+
+- Authenticated `GET /api/v1/venues/nearby` accepts `lat`, `lng`, `radius_km`, and `limit`; it returns active venues sorted by distance and their active court counts.
+- Authenticated `GET /api/v1/venues/{venue_id}` returns an active venue and its active courts.
+- `PUT /api/v1/devices/me`, `GET /api/v1/devices`, and `DELETE /api/v1/devices/{device_id}` manage the signed-in user's app installations. Register a profile with `/users/me` first.
+- Venues and courts need to be provisioned separately. Court booking/availability and court-side camera or processing-device registration are not implemented. The Expo recording flow still uses mock venues.
+- PostgreSQL access to the new tables is restricted to the backend database role as with profile tables.
+
+### Recording design direction
+
+The current product design assumes BaddyIQ-managed equipment, with one overhead camera per court and typically three or four courts per venue. A player starts a session from the app, selects a nearby court, and identifies themselves in a camera preview or by presenting a QR code to the camera. The session can span multiple games and stops manually or after 10 minutes of court inactivity. Singles and doubles are in scope; scores are intended to be available after the session.
+
+Multiple subscribers may join the same session and appear unmasked with their consent. The proposed edge-processing approach masks other players locally before upload while tracking their positions. Camera preview, identification, tracking, masking, automatic scoring, inactivity detection, and score delivery are not implemented or validated yet. Unmasked video must not be sent to the cloud, including for preview. Hardware capacity and the reliability of these vision features must be tested with actual court footage.
+
 ### Responsibilities
 
 - `app/main.py`: application factory, middleware, and OpenAPI setup.
@@ -135,5 +149,7 @@ These are intentionally not guessed in Phase 1. The backend can integrate with t
 6. Matches and analytics.
 7. Highlights and AI Coach.
 8. Social features, leaderboards, and reports.
+
+Deferred follow-ups are tracked in [docs/OPEN_ITEMS.md](docs/OPEN_ITEMS.md).
 
 Unmasked footage must remain local to the court-side processing device and must not be uploaded to cloud storage.
