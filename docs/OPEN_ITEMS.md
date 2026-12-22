@@ -20,7 +20,8 @@
 
 ## Recording design
 
-- [ ] Define how subscribers join a shared recording session, identify themselves, and grant or withdraw consent.
+- [ ] Implement subscription and physical-presence verification, player identification, and consent grant/withdrawal before connecting court session state to cameras.
+- [ ] Define session and participation retention and account/court deletion behavior; session records currently restrict deletion of referenced users and courts.
 - [ ] Decide whether players can correct automatically detected scores.
 - [ ] Define court inactivity detection, warnings, and behavior during connectivity loss.
 - [ ] Validate edge hardware capacity, overhead camera coverage, player identification, masking, and scoring using real footage.

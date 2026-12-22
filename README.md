@@ -49,7 +49,7 @@ Routes should validate HTTP inputs and delegate to services; services own busine
 - Authenticated `GET /api/v1/venues/nearby` accepts `lat`, `lng`, `radius_km`, and `limit`; it returns active venues sorted by distance and their active court counts.
 - Authenticated `GET /api/v1/venues/{venue_id}` returns an active venue and its active courts.
 - `PUT /api/v1/devices/me`, `GET /api/v1/devices`, and `DELETE /api/v1/devices/{device_id}` manage the signed-in user's app installations. Register a profile with `/users/me` first.
-- Venues and courts need to be provisioned separately. Court booking/availability and court-side camera or processing-device registration are not implemented. The Expo recording flow still uses mock venues.
+- Venues and courts need to be provisioned separately. The Expo app uses these endpoints for signed-in venue and court selection; guest mode remains a demo. Court booking/availability, court-side camera or processing-device registration, and real recording are not implemented.
 - PostgreSQL access to the new tables is restricted to the backend database role as with profile tables.
 
 ### Recording design direction
@@ -57,6 +57,18 @@ Routes should validate HTTP inputs and delegate to services; services own busine
 The current product design assumes BaddyIQ-managed equipment, with one overhead camera per court and typically three or four courts per venue. A player starts a session from the app, selects a nearby court, and identifies themselves in a camera preview or by presenting a QR code to the camera. The session can span multiple games and stops manually or after 10 minutes of court inactivity. Singles and doubles are in scope; scores are intended to be available after the session.
 
 Multiple subscribers may join the same session and appear unmasked with their consent. The proposed edge-processing approach masks other players locally before upload while tracking their positions. Camera preview, identification, tracking, masking, automatic scoring, inactivity detection, and score delivery are not implemented or validated yet. Unmasked video must not be sent to the cloud, including for preview. Hardware capacity and the reliability of these vision features must be tested with actual court footage.
+
+### Court session state
+
+The backend exposes state-only APIs for signed-in users with an existing `/users/me` profile:
+
+- `POST /api/v1/court-sessions/join` with `{"court_id": "<uuid>"}` creates or joins the court's open session. Repeating the request while joined returns the same participation.
+- `GET /api/v1/court-sessions/participations/me` lists the caller's active participations. `GET /api/v1/court-sessions/participations/{participation_id}` returns one of the caller's participations.
+- `POST /api/v1/court-sessions/participations/{participation_id}/leave` ends only that participation. A retry is safe, including after rejoining. The session closes when its last participant leaves; a subsequent join creates a new session.
+
+Responses contain only the caller's participation and session/court identifiers, timestamps, and open/closed state; they do not disclose other participants. PostgreSQL serializes joins and leaves per court, and partial unique indexes enforce one open session per court and one active participation per user in that session. SQLite uses a write transaction for the same operations.
+
+This is not recording or tracking: there is no camera connection, consent, identity or presence verification, subscription enforcement, inactivity timeout, or access to footage. Anyone with an authenticated account and profile can request to join an active court; do not use this state as authorization for camera operations. Session records restrict deletion of referenced users and courts until a retention/deletion policy is implemented. Migration `0005_sessions` must be applied before using these endpoints.
 
 ### Responsibilities
 
@@ -116,6 +128,8 @@ On PostgreSQL, the profile security migration enables row-level security on `use
 python -m pip install -r requirements.txt
 pytest
 ```
+
+The PostgreSQL concurrency test is opt-in. Create a disposable local database named `baddyiq_session_test`, apply the migrations to it, and set `BADDYIQ_TEST_DATABASE_URL` to its local PostgreSQL URL when running pytest. The test writes data; never point it at a non-disposable database.
 
 ## Phase 1 implementation plan
 

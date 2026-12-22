@@ -28,6 +28,12 @@ def test_postgresql_migration_restricts_both_profile_tables():
     assert 'REVOKE ALL ON TABLE "venues", "courts", "devices" FROM PUBLIC' in result.stdout
     assert 'REVOKE ALL ON TABLE "venues", "courts", "devices" FROM anon' in result.stdout
     assert 'REVOKE ALL ON TABLE "venues", "courts", "devices" FROM authenticated' in result.stdout
+    for table in ("recording_sessions", "session_participations"):
+        assert f'ALTER TABLE "{table}" ENABLE ROW LEVEL SECURITY' in result.stdout
+    for role in ("PUBLIC", "anon", "authenticated"):
+        assert f'REVOKE ALL ON TABLE "recording_sessions", "session_participations" FROM {role}' in result.stdout
+    assert "CREATE UNIQUE INDEX uq_recording_sessions_open_court ON recording_sessions (court_id) WHERE closed_at IS NULL" in result.stdout
+    assert "CREATE UNIQUE INDEX uq_session_participations_active_user ON session_participations (session_id, user_id) WHERE left_at IS NULL" in result.stdout
 
 
 def test_sqlite_can_upgrade_existing_profile_schema(tmp_path):
@@ -36,4 +42,6 @@ def test_sqlite_can_upgrade_existing_profile_schema(tmp_path):
     run_migration(database_url, "upgrade", "head")
     result = run_migration(database_url, "current")
 
-    assert "0004_venues_devices (head)" in result.stdout
+    assert "0005_sessions (head)" in result.stdout
+    run_migration(database_url, "downgrade", "0004_venues_devices")
+    assert "0004_venues_devices" in run_migration(database_url, "current").stdout
