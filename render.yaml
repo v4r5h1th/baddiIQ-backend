@@ -16,6 +16,8 @@ services:
         sync: false
       - key: BADDYIQ_SUPABASE_URL
         sync: false
+      - key: BADDYIQ_SUPABASE_ANON_KEY
+        sync: false
       - key: BADDYIQ_SUPABASE_JWT_SECRET
         sync: false
       - key: BADDYIQ_SUPABASE_JWT_ISSUER

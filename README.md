@@ -122,6 +122,7 @@ The root `render.yaml` defines a free Docker web service in Singapore that uses 
 
 - `BADDYIQ_DATABASE_URL`: the backend database role's SQLAlchemy psycopg connection URL. Use a Supabase connection method reachable from Render.
 - `BADDYIQ_SUPABASE_URL`: the Supabase project URL.
+- `BADDYIQ_SUPABASE_ANON_KEY`: the project's anon/public API key used for Supabase Auth requests; do not use the service-role key.
 - `BADDYIQ_SUPABASE_JWT_SECRET`: set only when the project signs access tokens with HS256; otherwise leave empty so the API verifies via Supabase JWKS.
 - `BADDYIQ_SUPABASE_JWT_ISSUER`: the expected issuer for the project's access tokens (typically `https://<project-ref>.supabase.co/auth/v1`).
 
