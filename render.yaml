@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: baddyiq-api-test
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/v1/health/ready
+    envVars:
+      - key: BADDYIQ_ENVIRONMENT
+        value: staging
+      - key: BADDYIQ_LOG_LEVEL
+        value: INFO
+      - key: BADDYIQ_DATABASE_URL
+        sync: false
+      - key: BADDYIQ_SUPABASE_URL
+        sync: false
+      - key: BADDYIQ_SUPABASE_JWT_SECRET
+        sync: false
+      - key: BADDYIQ_SUPABASE_JWT_ISSUER
+        sync: false

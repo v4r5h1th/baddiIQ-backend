@@ -116,6 +116,19 @@ uvicorn app.main:app --reload
 
 For local checks that do not need PostgreSQL, the app defaults to a SQLite file at `./baddyiq.db`.
 
+### Render test deployment
+
+The root `render.yaml` defines a free Docker web service in Singapore that uses the existing Supabase database; it does not create a Render database. Connect this repository to Render as a Blueprint and deploy the `main` branch. Before the first deploy, provide the Blueprint's prompted values in Render's dashboard:
+
+- `BADDYIQ_DATABASE_URL`: the backend database role's SQLAlchemy psycopg connection URL. Use a Supabase connection method reachable from Render.
+- `BADDYIQ_SUPABASE_URL`: the Supabase project URL.
+- `BADDYIQ_SUPABASE_JWT_SECRET`: set only when the project signs access tokens with HS256; otherwise leave empty so the API verifies via Supabase JWKS.
+- `BADDYIQ_SUPABASE_JWT_ISSUER`: the expected issuer for the project's access tokens (typically `https://<project-ref>.supabase.co/auth/v1`).
+
+Keep all connection credentials in Render's environment settings; do not commit them. The service health check verifies both the API and database at `/api/v1/health/ready`. No migrations run automatically; the existing Supabase database must already be migrated before deploying.
+
+This Free service is for testing only: Render spins it down after 15 minutes without traffic, and waking it can take about a minute. It has no persistent local filesystem, so application state must remain in Supabase. See [Render's Free service limitations](https://render.com/docs/free#free-web-services).
+
 ## Migrations
 
 With Docker Compose, run `docker compose exec api alembic upgrade head`. Locally, run `alembic upgrade head`. Once product models are introduced, generate a migration with `alembic revision --autogenerate -m "describe change"` and review it before applying.
